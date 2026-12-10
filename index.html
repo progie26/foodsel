@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>食乜好</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,6 +52,11 @@
 }
 
 * { box-sizing: border-box; }
+/* 单独打开（GitHub Pages）时也要有的基础设置 */
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
 body {
   background: var(--bg); color: var(--ink);
   font-family: var(--f-body); font-size: 15px; line-height: 1.6;
@@ -296,6 +306,8 @@ footer .wrap { padding-block: 0 40px; color: var(--muted); font-size: 12px; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
+</head>
+<body>
 
 <header class="sign gutter">
   <div class="wrap">
@@ -890,3 +902,5 @@ footer .wrap { padding-block: 0 40px; color: var(--muted); font-size: 12px; }
   renderSlip(pickFrom(pool()), "今日推荐");
 })();
 </script>
+</body>
+</html>
