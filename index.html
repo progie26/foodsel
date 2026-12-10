@@ -91,7 +91,7 @@ h1 {
   color: var(--yolk);
   text-shadow: 0 4px 0 var(--sign-deep);
 }
-h1 small { font-size: .32em; color: var(--sign-ink); letter-spacing: .08em; margin-left: .3em; text-shadow: none; font-weight: 700; vertical-align: middle; }
+h1 small { display: block; font-size: clamp(18px, 3.4vw, 26px); color: var(--sign-ink); letter-spacing: .3em; margin-top: 10px; text-shadow: none; font-weight: 700; }
 .lede { margin: 0; max-width: 34em; font-size: 16px; opacity: .95; text-wrap: balance; }
 .regions { display: flex; gap: 8px; flex-wrap: wrap; }
 .region {
@@ -158,17 +158,17 @@ main .wrap { padding-block: 28px 48px; display: grid; gap: 40px; }
 .slip-head { display: flex; justify-content: space-between; gap: 8px; font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; opacity: .7; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
 .slip-body { display: grid; gap: 2px; margin-top: 6px; min-width: 0; }
 .plate {
-  width: 100%; max-width: 100%; aspect-ratio: 4 / 3; max-height: 320px; display: grid; place-items: center; font-size: 96px;
-  margin-bottom: 4px;
+  position: relative; width: 100%; max-width: 100%; height: clamp(190px, 52vw, 300px); display: grid; place-items: center; font-size: 96px;
+  margin-bottom: 6px;
 }
-.plate img, .card .pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.plate img, .card .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
 .plate img { filter: drop-shadow(0 20px 18px rgba(30,42,74,.32)) drop-shadow(0 4px 4px rgba(30,42,74,.18)); }
 .slip.landed .plate img { animation: serve .55s cubic-bezier(.2,1.3,.4,1); }
 @keyframes serve { 0% { transform: translateY(-14px) scale(1.06); } 100% { transform: none; } }
 .dish-name { font-family: var(--f-hand); font-size: clamp(38px, 7vw, 54px); line-height: 1.1; margin: 0; text-wrap: balance; min-width: 0; }
 .dish-local { font-family: var(--f-mono); font-size: 13px; opacity: .75; min-width: 0; }
 .stamp {
-  position: absolute; right: 18px; top: 34px; transform: rotate(12deg);
+  position: absolute; right: 18px; top: 52px; transform: rotate(12deg); z-index: 1;
   border: 3px solid var(--sign); color: var(--sign); border-radius: 8px; padding: 2px 10px;
   font-family: var(--f-display); font-weight: 900; font-size: 18px; letter-spacing: .1em; opacity: .85;
 }
@@ -215,7 +215,7 @@ h2 { margin: 0; font-family: var(--f-display); font-weight: 900; font-size: clam
   transition: transform .15s, border-color .15s, box-shadow .15s;
 }
 .card:hover { transform: translateY(-3px); border-color: var(--cu); box-shadow: var(--shadow); }
-.card .pic { width: 100%; max-width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; font-size: 48px; margin-bottom: 6px; border-radius: 10px;
+.card .pic { position: relative; overflow: hidden; width: 100%; max-width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; font-size: 48px; margin-bottom: 6px; border-radius: 10px;
   background: radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--cu) 22%, transparent), transparent 70%); }
 .card .pic img { filter: drop-shadow(0 10px 10px rgba(0,0,0,.22)); transition: transform .25s; }
 .card:hover .pic img { transform: scale(1.06) rotate(-2deg); }
@@ -229,28 +229,26 @@ footer .wrap { padding-block: 0 40px; color: var(--muted); font-size: 12px; }
 .toast {
   position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 140%);
   background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 500;
-  transition: transform .25s; z-index: 20; max-width: calc(100% - 32px); text-align: center;
+  transition: transform .25s, opacity .25s, visibility .25s; z-index: 20; max-width: calc(100% - 32px); text-align: center;
+  opacity: 0; visibility: hidden;
 }
-.toast.show { transform: translate(-50%, 0); }
+.toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
 
 /* ---------- 招牌上的漂浮菜 ---------- */
 .sign .wrap { position: relative; }
-.hero-dishes { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.hero-dishes { position: absolute; top: 0; bottom: 0; right: 0; width: 44%; pointer-events: none; z-index: 0; }
+@media (min-width: 900px) { .sign .wrap > :not(.hero-dishes) { max-width: 56%; } }
 .sign .wrap > :not(.hero-dishes) { position: relative; z-index: 1; }
 .hero-dishes img {
   position: absolute; width: var(--s); filter: drop-shadow(0 22px 20px rgba(60,6,2,.5));
   transform: translate(calc(var(--mx, 0) * var(--d) * 1px), calc(var(--my, 0) * var(--d) * 1px));
   transition: transform .4s ease-out, opacity .4s;
 }
-.hero-dishes img:nth-child(1) { --s: 250px; --d: 18; right: -10px; top: 10px; animation: bob 6s ease-in-out infinite; }
-.hero-dishes img:nth-child(2) { --s: 170px; --d: 30; right: 230px; top: 140px; animation: bob 7s -2s ease-in-out infinite; }
-.hero-dishes img:nth-child(3) { --s: 150px; --d: 10; right: 190px; top: -30px; animation: bob 8s -4s ease-in-out infinite; opacity: .95; }
+.hero-dishes img:nth-child(1) { --s: 240px; --d: 18; right: 0; top: 24px; animation: bob 6s ease-in-out infinite; }
+.hero-dishes img:nth-child(2) { --s: 160px; --d: 30; right: 230px; top: 130px; animation: bob 7s -2s ease-in-out infinite; }
+.hero-dishes img:nth-child(3) { --s: 140px; --d: 10; right: 250px; top: 0; animation: bob 8s -4s ease-in-out infinite; opacity: .95; }
 @keyframes bob { 50% { translate: 0 -10px; rotate: 2deg; } }
-@media (max-width: 899px) {
-  .hero-dishes img:nth-child(1) { --s: 150px; right: -24px; top: -6px; }
-  .hero-dishes img:nth-child(2), .hero-dishes img:nth-child(3) { display: none; }
-  .lede { max-width: calc(100% - 110px); }
-}
+@media (max-width: 899px) { .hero-dishes { display: none; } }
 
 /* ---------- 转台 ---------- */
 .stage {
@@ -277,7 +275,7 @@ footer .wrap { padding-block: 0 40px; color: var(--muted); font-size: 12px; }
   will-change: transform;
 }
 .susan .hub { position: absolute; inset: 41%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #FFE7A8, #C88A1A 70%); box-shadow: 0 2px 8px rgba(0,0,0,.4); }
-.susan .dish { position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; margin: -15% 0 0 -15%; }
+.susan .dish { position: absolute; left: 50%; top: 50%; width: 25%; height: 25%; margin: -12.5% 0 0 -12.5%; }
 .susan .dish .in { width: 100%; height: 100%; display: grid; place-items: center; font-size: calc(var(--S) * .12); transition: transform .35s cubic-bezier(.2,1.5,.4,1); }
 .susan .dish img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 8px rgba(0,0,0,.45)); }
 .susan .dish.near .in { transform: rotate(180deg) scale(1.1); }
@@ -296,10 +294,25 @@ footer .wrap { padding-block: 0 40px; color: var(--muted); font-size: 12px; }
 .stage-actions button { border: 1.5px solid rgba(255,244,218,.5); background: transparent; color: #FFF4DA; border-radius: 999px; padding: 8px 18px; font-weight: 700; }
 .stage-actions button.primary { background: #FFC83A; border-color: #FFC83A; color: #2A1A00; }
 
+@media (max-width: 899px) {
+  .panel { display: contents; }
+  .go-row { order: 1; }
+  .slip-col { order: 2; }
+  .panel > .group { order: 3; }
+  .history { order: 4; }
+  .picker { gap: 18px; }
+}
 @media (max-width: 520px) {
+  .regions { flex-wrap: nowrap; gap: 6px; }
+  .region { padding: 7px 11px; font-size: 14px; gap: 5px; flex: 1 1 0; justify-content: center; min-width: 0; }
+  .region span { font-size: 11px; }
+  #f-cuisine { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-right: 16px; scrollbar-width: none; }
+  #f-cuisine::-webkit-scrollbar { display: none; }
+  #f-cuisine .chip { flex: none; }
+  .sign .wrap { padding-block: 20px 22px; gap: 14px; }
   .slip { padding: 18px 16px 18px 34px; transform: rotate(-.5deg); }
   .slip::before { left: 22px; }
-  .stamp { top: 24px; right: 10px; font-size: 15px; }
+  .stamp { top: 46px; right: 10px; font-size: 15px; }
   .go { font-size: 20px; padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -720,7 +733,7 @@ footer .wrap { padding-block: 0 40px; color: var(--muted); font-size: 12px; }
     const els = cands.map((d, i) => {
       const el = document.createElement("div"); el.className = "dish";
       const a = i * 360 / N;
-      el.style.transform = `rotate(${a}deg) translateY(calc(var(--S) * -.31)) rotate(0deg)`;
+      el.style.transform = `rotate(${a}deg) translateY(calc(var(--S) * -.315)) rotate(0deg)`;
       const inner = document.createElement("div"); inner.className = "in"; inner.style.transform = "rotate(180deg)";
       setPic(inner, d); el.append(inner); susan.append(el); return el;
     });
