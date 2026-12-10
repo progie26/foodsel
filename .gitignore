@@ -1,0 +1,8 @@
+# Codex 原图和抠图中间文件太大（300+ MB），只留在本地；网页用的是 img/ 里压缩后的 webp
+art/raw/
+art/cut/
+art/*.log
+# 编译出来的 Swift 工具，用 swiftc 从 .swift 重新编译
+tools/cutout
+tools/sheet
+.DS_Store

@@ -1,0 +1,892 @@
+<title>食乜好</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700&family=Ma+Shan+Zheng&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 布局：茶餐厅招牌红做顶栏，左边点单条件，右边是伙计手写的点菜单，下面是全部菜单 */
+:root {
+  --bg: #EDF3EF;          /* 茶餐厅薄荷白瓷砖 */
+  --surface: #FFFFFF;
+  --ink: #14231D;
+  --muted: #56695F;
+  --line: #CFDCD5;
+  --chip: #E0EAE4;
+  --sign: #C8281E;        /* 招牌红 */
+  --sign-deep: #8F1A13;
+  --sign-ink: #FFF4DA;
+  --yolk: #F2B705;        /* 蛋黄 */
+  --yolk-deep: #B88700;
+  --jade: #0F6B4F;        /* 墙砖绿 */
+  --paper: #FFFCF3;       /* 点菜单纸 */
+  --paper-rule: #EEC9C3;
+  --slip-ink: #1E2A4A;    /* 圆珠笔蓝 */
+  --shadow: 0 1px 2px rgba(20,35,29,.08), 0 12px 32px -12px rgba(20,35,29,.25);
+  --f-display: "Noto Serif SC", "Songti SC", serif;
+  --f-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --f-hand: "Ma Shan Zheng", "Kaiti SC", "STKaiti", "KaiTi", serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1613; --surface: #14211C; --ink: #E9F1EC; --muted: #93A79D;
+    --line: #25362F; --chip: #1C2C26; --sign: #B8261C; --sign-deep: #6E140E;
+    --sign-ink: #FFF1D2; --yolk: #FFC83A; --yolk-deep: #B98A0A; --jade: #5CC79B;
+    --paper: #F6EFDD; --paper-rule: #DDB5AE; --slip-ink: #1E2A4A;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 16px 40px -12px rgba(0,0,0,.7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1613; --surface: #14211C; --ink: #E9F1EC; --muted: #93A79D;
+  --line: #25362F; --chip: #1C2C26; --sign: #B8261C; --sign-deep: #6E140E;
+  --sign-ink: #FFF1D2; --yolk: #FFC83A; --yolk-deep: #B98A0A; --jade: #5CC79B;
+  --paper: #F6EFDD; --paper-rule: #DDB5AE; --slip-ink: #1E2A4A;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 16px 40px -12px rgba(0,0,0,.7);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--f-body); font-size: 15px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--yolk); outline-offset: 2px; border-radius: 6px; }
+.gutter {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1120px; margin: 0 auto; }
+
+/* ---------- 招牌 ---------- */
+.sign {
+  background-color: var(--sign);
+  background-image:
+    linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--sign-ink);
+  border-bottom: 6px solid var(--yolk);
+  position: relative; overflow: hidden;
+}
+.sign .wrap { padding-block: 28px 30px; display: grid; gap: 18px; }
+.sign-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.clock { font-family: var(--f-mono); font-size: 13px; letter-spacing: .04em; opacity: .9; font-variant-numeric: tabular-nums; }
+.clock b { color: var(--yolk); font-weight: 700; }
+h1 {
+  margin: 0; font-family: var(--f-display); font-weight: 900;
+  font-size: clamp(64px, 14vw, 136px); line-height: .95; letter-spacing: .02em;
+  color: var(--yolk);
+  text-shadow: 0 4px 0 var(--sign-deep);
+}
+h1 small { font-size: .32em; color: var(--sign-ink); letter-spacing: .08em; margin-left: .3em; text-shadow: none; font-weight: 700; vertical-align: middle; }
+.lede { margin: 0; max-width: 34em; font-size: 16px; opacity: .95; text-wrap: balance; }
+.regions { display: flex; gap: 8px; flex-wrap: wrap; }
+.region {
+  border: 2px solid rgba(255,244,218,.55); background: transparent; color: var(--sign-ink);
+  border-radius: 999px; padding: 8px 16px; display: flex; align-items: baseline; gap: 8px;
+  font-weight: 700; transition: background .15s, color .15s, border-color .15s;
+}
+.region span { font-family: var(--f-mono); font-weight: 500; font-size: 12px; opacity: .8; font-variant-numeric: tabular-nums; }
+.region[aria-pressed="true"] { background: var(--yolk); border-color: var(--yolk); color: #2A1A00; }
+.region:hover { border-color: var(--yolk); }
+
+/* ---------- 主区 ---------- */
+main .wrap { padding-block: 28px 48px; display: grid; gap: 40px; }
+.picker { display: grid; gap: 28px; align-items: start; }
+@media (min-width: 900px) { .picker { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 40px; } }
+
+.panel { display: grid; gap: 18px; min-width: 0; }
+.group { display: grid; gap: 8px; min-width: 0; }
+.group-label { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--muted); display: flex; justify-content: space-between; }
+.group-label button { background: none; border: 0; color: var(--jade); font-size: 12px; letter-spacing: 0; padding: 0; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px;
+  padding: 6px 14px; font-size: 14px; font-weight: 500; line-height: 1.4;
+  transition: background .12s, border-color .12s, transform .12s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--cu, var(--muted)); font-style: normal; }
+.chip:hover { border-color: var(--jade); }
+.chip:active { transform: scale(.96); }
+.chip[aria-pressed="true"] { background: var(--jade); border-color: var(--jade); color: var(--bg); }
+.chip[aria-pressed="true"] i { background: var(--bg); }
+
+.go-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding-top: 4px; }
+.go {
+  flex: 1 1 220px;
+  background: var(--yolk); color: #2A1A00; border: 0; border-radius: 16px;
+  padding: 18px 24px; font-size: 22px; font-weight: 900; font-family: var(--f-display); letter-spacing: .08em;
+  box-shadow: 0 6px 0 var(--yolk-deep); transform: translateY(0);
+  transition: transform .08s, box-shadow .08s;
+}
+.go:hover { filter: brightness(1.04); }
+.go:active, .go.busy { transform: translateY(5px); box-shadow: 0 1px 0 var(--yolk-deep); }
+.count { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.count b { color: var(--ink); }
+
+/* ---------- 点菜单 ---------- */
+.slip-col { position: relative; min-width: 0; }
+.slip {
+  position: relative; background-color: var(--paper); color: var(--slip-ink);
+  background-image: repeating-linear-gradient(180deg, transparent 0 33px, var(--paper-rule) 33px 34px);
+  background-position: 0 14px;
+  border-radius: 6px; box-shadow: var(--shadow);
+  padding: 22px 24px 22px 44px; transform: rotate(-.8deg);
+  border-top: 10px solid var(--sign);
+}
+.slip::before { /* 左边红竖线 */
+  content: ""; position: absolute; left: 30px; top: 0; bottom: 0; width: 1.5px; background: var(--sign); opacity: .55;
+}
+.slip::after { /* 撕口 */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px;
+  background: radial-gradient(circle at 6px 0, var(--paper) 5.5px, transparent 6px) 0 0 / 12px 8px repeat-x;
+}
+.slip-head { display: flex; justify-content: space-between; gap: 8px; font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; opacity: .7; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+.slip-body { display: grid; gap: 2px; margin-top: 6px; min-width: 0; }
+.plate {
+  width: 100%; max-width: 100%; aspect-ratio: 4 / 3; max-height: 320px; display: grid; place-items: center; font-size: 96px;
+  margin-bottom: 4px;
+}
+.plate img, .card .pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.plate img { filter: drop-shadow(0 20px 18px rgba(30,42,74,.32)) drop-shadow(0 4px 4px rgba(30,42,74,.18)); }
+.slip.landed .plate img { animation: serve .55s cubic-bezier(.2,1.3,.4,1); }
+@keyframes serve { 0% { transform: translateY(-14px) scale(1.06); } 100% { transform: none; } }
+.dish-name { font-family: var(--f-hand); font-size: clamp(38px, 7vw, 54px); line-height: 1.1; margin: 0; text-wrap: balance; min-width: 0; }
+.dish-local { font-family: var(--f-mono); font-size: 13px; opacity: .75; min-width: 0; }
+.stamp {
+  position: absolute; right: 18px; top: 34px; transform: rotate(12deg);
+  border: 3px solid var(--sign); color: var(--sign); border-radius: 8px; padding: 2px 10px;
+  font-family: var(--f-display); font-weight: 900; font-size: 18px; letter-spacing: .1em; opacity: .85;
+}
+.slip-lines { margin-top: 14px; display: grid; gap: 2px; font-size: 15px; line-height: 34px; }
+.slip-lines .k { font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em; opacity: .6; margin-right: 10px; display: inline-block; min-width: 3.5em; }
+.slip-lines .hand { font-family: var(--f-hand); font-size: 22px; }
+.slip-lines .price { font-family: var(--f-mono); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tags { display: inline-flex; gap: 6px; flex-wrap: wrap; vertical-align: middle; }
+.tag { font-size: 12px; line-height: 1.6; border: 1px solid currentColor; border-radius: 4px; padding: 0 6px; opacity: .75; }
+
+.slip-actions { margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  border-radius: 10px; padding: 9px 16px; font-weight: 700; font-size: 14px; border: 1.5px solid var(--slip-ink);
+  background: transparent; color: var(--slip-ink);
+}
+.btn.primary { background: var(--sign); border-color: var(--sign); color: #FFF4DA; }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { border-color: transparent; text-decoration: underline; text-underline-offset: 3px; padding-inline: 8px; font-weight: 500; }
+.order-hint { margin-top: 14px; padding-top: 12px; border-top: 1.5px dashed rgba(30,42,74,.35); font-size: 13px; display: grid; gap: 8px; }
+.order-hint .links { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; }
+.order-hint a { color: var(--slip-ink); font-weight: 700; text-underline-offset: 3px; }
+.kw { font-family: var(--f-mono); background: rgba(30,42,74,.08); padding: 1px 6px; border-radius: 4px; user-select: all; }
+
+.slip.landed { animation: land .5s cubic-bezier(.2,1.4,.4,1); }
+.slip.landed .stamp { animation: stampIn .45s .15s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes land { 0% { transform: rotate(-.8deg) translateY(10px) scale(.98); } 100% { transform: rotate(-.8deg); } }
+@keyframes stampIn { 0% { transform: rotate(12deg) scale(2.2); opacity: 0; } 100% { transform: rotate(12deg) scale(1); opacity: .85; } }
+
+.empty-note { margin-top: 12px; font-size: 14px; color: var(--sign); font-weight: 700; }
+
+/* ---------- 最近吃过 ---------- */
+.history { display: grid; gap: 8px; }
+.history .chips .chip { font-size: 13px; padding: 4px 12px; }
+.history .none { color: var(--muted); font-size: 14px; }
+
+/* ---------- 全部菜单 ---------- */
+.menu-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+h2 { margin: 0; font-family: var(--f-display); font-weight: 900; font-size: clamp(26px, 4vw, 34px); letter-spacing: .04em; }
+.menu-head p { margin: 0; color: var(--muted); font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 12px; margin-top: 16px; }
+.card {
+  text-align: left; background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px;
+  padding: 14px; display: grid; gap: 4px; align-content: start; min-width: 0;
+  transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.card:hover { transform: translateY(-3px); border-color: var(--cu); box-shadow: var(--shadow); }
+.card .pic { width: 100%; max-width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; font-size: 48px; margin-bottom: 6px; border-radius: 10px;
+  background: radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--cu) 22%, transparent), transparent 70%); }
+.card .pic img { filter: drop-shadow(0 10px 10px rgba(0,0,0,.22)); transition: transform .25s; }
+.card:hover .pic img { transform: scale(1.06) rotate(-2deg); }
+.card .nm { font-weight: 700; font-size: 16px; line-height: 1.35; }
+.card .lc { font-size: 12px; color: var(--muted); line-height: 1.35; overflow-wrap: anywhere; }
+.card .pr { font-family: var(--f-mono); font-size: 12px; font-weight: 700; color: var(--jade); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.card.gone { opacity: .45; }
+
+footer .wrap { padding-block: 0 40px; color: var(--muted); font-size: 12px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 140%);
+  background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 500;
+  transition: transform .25s; z-index: 20; max-width: calc(100% - 32px); text-align: center;
+}
+.toast.show { transform: translate(-50%, 0); }
+
+/* ---------- 招牌上的漂浮菜 ---------- */
+.sign .wrap { position: relative; }
+.hero-dishes { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.sign .wrap > :not(.hero-dishes) { position: relative; z-index: 1; }
+.hero-dishes img {
+  position: absolute; width: var(--s); filter: drop-shadow(0 22px 20px rgba(60,6,2,.5));
+  transform: translate(calc(var(--mx, 0) * var(--d) * 1px), calc(var(--my, 0) * var(--d) * 1px));
+  transition: transform .4s ease-out, opacity .4s;
+}
+.hero-dishes img:nth-child(1) { --s: 250px; --d: 18; right: -10px; top: 10px; animation: bob 6s ease-in-out infinite; }
+.hero-dishes img:nth-child(2) { --s: 170px; --d: 30; right: 230px; top: 140px; animation: bob 7s -2s ease-in-out infinite; }
+.hero-dishes img:nth-child(3) { --s: 150px; --d: 10; right: 190px; top: -30px; animation: bob 8s -4s ease-in-out infinite; opacity: .95; }
+@keyframes bob { 50% { translate: 0 -10px; rotate: 2deg; } }
+@media (max-width: 899px) {
+  .hero-dishes img:nth-child(1) { --s: 150px; right: -24px; top: -6px; }
+  .hero-dishes img:nth-child(2), .hero-dishes img:nth-child(3) { display: none; }
+  .lede { max-width: calc(100% - 110px); }
+}
+
+/* ---------- 转台 ---------- */
+.stage {
+  position: fixed; inset: 0; z-index: 30; display: grid; place-items: center;
+  background: radial-gradient(ellipse at 50% 40%, rgba(70,12,6,.88), rgba(12,6,4,.96));
+  padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  animation: fadeIn .25s ease-out;
+}
+@keyframes fadeIn { from { opacity: 0; } }
+.stage-inner { display: grid; justify-items: center; gap: 14px; width: 100%; max-width: 560px; }
+.stage-title { margin: 0; font-family: var(--f-display); font-weight: 900; font-size: clamp(22px, 5vw, 30px); color: #FFE7A8; letter-spacing: .1em; text-align: center; min-height: 1.4em; text-wrap: balance; }
+.table {
+  --S: min(86vw, 62vh, 520px);
+  position: relative; width: var(--S); height: var(--S); border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 66%, rgba(0,0,0,.35) 70%, transparent 71%),
+    repeating-radial-gradient(circle at 48% 46%, #7A2E17 0 3px, #6B2612 3px 7px, #82361C 7px 9px);
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,.8), inset 0 0 0 10px #5A1E0C, inset 0 0 40px rgba(0,0,0,.5);
+}
+.susan {
+  position: absolute; inset: 6%; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.10), rgba(255,255,255,.04) 60%, rgba(255,255,255,.16) 99%);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.22), 0 6px 18px rgba(0,0,0,.35);
+  will-change: transform;
+}
+.susan .hub { position: absolute; inset: 41%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #FFE7A8, #C88A1A 70%); box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.susan .dish { position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; margin: -15% 0 0 -15%; }
+.susan .dish .in { width: 100%; height: 100%; display: grid; place-items: center; font-size: calc(var(--S) * .12); transition: transform .35s cubic-bezier(.2,1.5,.4,1); }
+.susan .dish img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 8px rgba(0,0,0,.45)); }
+.susan .dish.near .in { transform: rotate(180deg) scale(1.1); }
+.susan .dish.win .in { transform: rotate(180deg) scale(1.35); }
+.susan .dish.lose { opacity: .35; transition: opacity .5s; }
+.glare { position: absolute; inset: 6%; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(125deg, rgba(255,255,255,.22) 0 18%, transparent 30% 62%, rgba(255,255,255,.08) 70%, transparent 80%); }
+.pointer { position: absolute; left: 50%; bottom: -16px; width: 26px; height: 34px; margin-left: -13px; transform-origin: 50% 100%; z-index: 2;
+  background: #FFC83A; clip-path: polygon(50% 0, 100% 100%, 0 100%); filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
+.pointer.tick { animation: tick .12s ease-out; }
+@keyframes tick { 40% { transform: rotate(-16deg); } }
+.fx { position: absolute; inset: -20%; width: 140%; height: 140%; pointer-events: none; z-index: 3; }
+.now { font-family: var(--f-hand); font-size: clamp(26px, 6vw, 36px); color: #FFF4DA; min-height: 1.3em; text-align: center; }
+.seat { font-family: var(--f-mono); font-size: 12px; color: rgba(255,244,218,.6); letter-spacing: .12em; margin-top: -6px; }
+.stage-actions { display: flex; gap: 10px; }
+.stage-actions button { border: 1.5px solid rgba(255,244,218,.5); background: transparent; color: #FFF4DA; border-radius: 999px; padding: 8px 18px; font-weight: 700; }
+.stage-actions button.primary { background: #FFC83A; border-color: #FFC83A; color: #2A1A00; }
+
+@media (max-width: 520px) {
+  .slip { padding: 18px 16px 18px 34px; transform: rotate(-.5deg); }
+  .slip::before { left: 22px; }
+  .stamp { top: 24px; right: 10px; font-size: 15px; }
+  .go { font-size: 20px; padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<header class="sign gutter">
+  <div class="wrap">
+    <div class="hero-dishes" id="hero-dishes" aria-hidden="true"></div>
+    <div class="sign-top">
+      <div class="clock" id="clock">广东 --:-- · <b>--</b></div>
+    </div>
+    <h1>食乜好？<small>今餐吃什么</small></h1>
+    <p class="lede">选好你在哪，勾几个想吃的方向，按一下就帮你定。菜单按广东、香港、墨尔本三地能点到的东西和当地价钱来排。</p>
+    <div class="regions" role="group" aria-label="你现在在哪">
+      <button class="region" id="r-gd" data-r="gd" aria-pressed="true">广东 <span id="t-gd">--:--</span></button>
+      <button class="region" id="r-hk" data-r="hk" aria-pressed="false">香港 <span id="t-hk">--:--</span></button>
+      <button class="region" id="r-mel" data-r="mel" aria-pressed="false">墨尔本 <span id="t-mel">--:--</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="gutter">
+  <div class="wrap">
+    <section class="picker" aria-label="选菜">
+      <div class="panel">
+        <div class="group">
+          <div class="group-label">口味 <button id="clear-all" type="button">全部清空</button></div>
+          <div class="chips" id="f-taste"></div>
+        </div>
+        <div class="group">
+          <div class="group-label">想吃哪类</div>
+          <div class="chips" id="f-type"></div>
+        </div>
+        <div class="group">
+          <div class="group-label">预算（每人）</div>
+          <div class="chips" id="f-budget"></div>
+        </div>
+        <div class="group">
+          <div class="group-label">菜系</div>
+          <div class="chips" id="f-cuisine"></div>
+        </div>
+        <div class="go-row">
+          <button class="go" id="go" type="button">帮我选一个</button>
+          <div class="count" id="count"></div>
+        </div>
+        <div class="history">
+          <div class="group-label">最近吃过（三天内少推荐）</div>
+          <div class="chips" id="history"></div>
+        </div>
+      </div>
+
+      <div class="slip-col" id="slip-col">
+        <article class="slip" id="slip" aria-live="polite">
+          <div class="slip-head"><span id="slip-no">No. 0001</span><span id="slip-table">枱号 A1</span><span id="slip-time">--:--</span></div>
+          <div class="stamp" id="stamp">今日推荐</div>
+          <div class="slip-body">
+            <div class="plate" id="plate"></div>
+            <h3 class="dish-name" id="dish-name">烧鹅饭</h3>
+            <div class="dish-local" id="dish-local">Roast Goose Rice</div>
+          </div>
+          <div class="slip-lines">
+            <div><span class="k">菜系</span><span id="dish-cuisine"></span></div>
+            <div><span class="k">价钱</span><span class="price" id="dish-price"></span></div>
+            <div><span class="k">伙计话</span><span class="hand" id="dish-tip"></span></div>
+            <div><span class="k">特点</span><span class="tags" id="dish-tags"></span></div>
+          </div>
+          <div class="slip-actions">
+            <button class="btn primary" id="eat" type="button">就吃这个</button>
+            <button class="btn" id="again" type="button">换一个</button>
+            <button class="btn ghost" id="nope" type="button">不想吃这个</button>
+          </div>
+          <div class="order-hint">
+            <div id="app-hint"></div>
+            <div class="links" id="links"></div>
+          </div>
+        </article>
+        <div class="empty-note" id="empty-note" hidden>按现在的条件没有能点的菜。少勾一两个条件，或者点「全部清空」。</div>
+      </div>
+    </section>
+
+    <section aria-label="全部菜单">
+      <div class="menu-head">
+        <h2>全部菜单</h2>
+        <p id="menu-sub"></p>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="gutter"><div class="wrap">价钱是外卖或街边店常见的每人价位，只作参考，具体以店铺为准。</div></footer>
+<div class="toast" id="toast" role="status"></div>
+<div class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-label="转台选菜">
+  <div class="stage-inner">
+    <p class="stage-title" id="stage-title">转台转起来</p>
+    <div class="table" id="table">
+      <div class="susan" id="susan"></div>
+      <div class="glare"></div>
+      <div class="pointer" id="pointer"></div>
+      <canvas class="fx" id="fx"></canvas>
+    </div>
+    <div class="now" id="now"></div>
+    <div class="seat">▲ 你坐这里</div>
+    <div class="stage-actions">
+      <button type="button" id="stage-skip">跳过</button>
+      <button type="button" class="primary" id="stage-done" hidden>看点菜单</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ---------- 地区 ----------
+  const REGIONS = {
+    gd:  { name: "广东", tz: "Asia/Shanghai",       cur: "¥",   cheap: 25, mid: 60,
+           apps: "美团外卖 / 淘宝闪购", map: q => `https://uri.amap.com/search?keyword=${encodeURIComponent(q)}`, mapName: "高德地图搜附近" },
+    hk:  { name: "香港", tz: "Asia/Hong_Kong",      cur: "HK$", cheap: 60, mid: 150,
+           apps: "foodpanda / Keeta", map: q => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q + " 香港")}`, mapName: "Google 地图搜附近" },
+    mel: { name: "墨尔本", tz: "Australia/Melbourne", cur: "A$",  cheap: 18, mid: 35,
+           apps: "Uber Eats / DoorDash / Menulog", map: q => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q + " Melbourne")}`, mapName: "Google 地图搜附近" },
+  };
+
+  const CUISINES = {
+    yue:   ["粤菜", "#E4572E"],
+    hk:    ["港式茶餐厅", "#D99A00"],
+    sc:    ["川湘·西南", "#C81D25"],
+    cn:    ["北方·江浙·台湾", "#B5651D"],
+    jp:    ["日本", "#2E86AB"],
+    kr:    ["韩国", "#9B4DCA"],
+    sea:   ["东南亚", "#2A9D8F"],
+    me:    ["印度·中东", "#E07A2E"],
+    eu:    ["西餐", "#5E8C3A"],
+    au:    ["墨尔本特色", "#3D5A80"],
+    fast:  ["快餐", "#E9A23B"],
+    mx:    ["墨西哥", "#BC4749"],
+    fresh: ["轻食", "#3FA674"],
+  };
+
+  const TAGS = {
+    spicy: "辣", light: "清淡", rich: "浓郁", sweet: "甜",
+    rice: "饭", noodle: "粉面", soup: "汤水", snack: "小食",
+    meat: "肉", seafood: "海鲜", veg: "素", night: "宵夜",
+  };
+
+  // [中文名, 当地叫法/英文, emoji, 菜系, 标签, 广东价, 香港价, 墨尔本价, 伙计话]
+  // 价钱为空表示那边基本点不到
+  const RAW = [
+    ["烧鹅饭","燒鵝飯 · Roast Goose Rice","🍗","yue","rice meat rich","22-38","55-85","16-22","皮脆油香，记得要酸梅酱"],
+    ["叉烧双蛋饭","叉燒雙蛋飯 · Char Siu & Eggs","🍳","yue","rice meat","18-28","45-65","15-20","蛋要流心，叉烧要半肥瘦"],
+    ["白切鸡饭","白切雞飯 · Poached Chicken Rice","🐔","yue","rice meat light","18-30","50-75","15-20","姜葱蓉一定要多拿一份"],
+    ["煲仔饭","煲仔飯 · Claypot Rice","🍲","yue","rice meat rich","25-40","65-95","18-26","锅巴最香，腊味配鸡最稳"],
+    ["干炒牛河","乾炒牛河 · Beef Chow Fun","🍜","yue","noodle meat rich","18-28","55-75","17-23","看镬气，碟底不能有油"],
+    ["云吞面","雲吞麵 · Wonton Noodle Soup","🥟","yue","noodle soup light seafood","15-25","40-60","13-18","细蓉，汤底要有大地鱼味"],
+    ["肠粉","腸粉 · Rice Noodle Roll","🫓","yue","snack light","8-18","25-45","10-15","鲜虾或者牛肉，加个蛋"],
+    ["潮汕砂锅粥","砂鍋粥 · Claypot Congee","🦐","yue","soup seafood light night","40-80","60-120","","虾蟹粥，宵夜一锅刚好"],
+    ["皮蛋瘦肉粥","皮蛋瘦肉粥 · Century Egg Congee","🥣","yue","soup light","10-18","30-45","10-14","胃不舒服就吃这个"],
+    ["隆江猪脚饭","豬腳飯 · Braised Pork Knuckle Rice","🍖","yue","rice meat rich","18-28","","","卤汁多淋一勺，再加个卤蛋"],
+    ["牛腩粉","牛腩河 · Beef Brisket Noodles","🍲","yue","noodle soup meat","18-30","45-70","15-20","要坑腩，汤底清甜"],
+    ["潮汕牛肉火锅","潮州牛肉火鍋 · Chaoshan Beef Hotpot","🥩","yue","soup meat","80-150","200-350","45-70","吊龙涮八秒，蘸沙茶"],
+    ["饮茶点心","飲茶 · Dim Sum","🥟","yue","snack seafood","40-90","80-180","30-60","虾饺烧卖凤爪，一人三笼起"],
+    ["椰子鸡","椰子雞 · Coconut Chicken Hotpot","🥥","yue","soup meat light","60-120","180-300","","先喝两碗汤，再下鸡"],
+    ["杨枝甘露","楊枝甘露 · Mango Sago","🥭","yue","sweet","10-20","30-50","9-14","饭后再来一碗，多芒果"],
+    ["双皮奶","雙皮奶 · Steamed Milk Pudding","🍮","yue","sweet light","10-18","30-45","8-12","顺德做法，冻食热食都得"],
+
+    ["菠萝油配奶茶","菠蘿油 · Pineapple Bun & Milk Tea","🍍","hk","snack sweet rich","15-25","30-45","10-15","牛油要厚切，奶茶走甜"],
+    ["餐蛋面","餐蛋麵 · Spam & Egg Noodles","🍜","hk","noodle meat","15-22","35-50","13-17","出前一丁，加多个煎蛋"],
+    ["焗猪扒饭","焗豬扒飯 · Baked Pork Chop Rice","🧀","hk","rice meat rich","25-35","60-80","18-24","番茄汁要够，芝士拉丝"],
+    ["车仔面","車仔麵 · Cart Noodles","🍢","hk","noodle meat spicy","18-28","40-70","","萝卜猪皮鱼蛋，自己配"],
+    ["咖喱鱼蛋","咖喱魚蛋 · Curry Fish Balls","🍡","hk","snack spicy night","10-20","20-40","","街边一串，边行边食"],
+    ["鸡蛋仔","雞蛋仔 · Egg Waffle","🧇","hk","snack sweet","10-18","20-35","8-12","要脆身，趁热食"],
+    ["西多士","西多士 · HK French Toast","🍞","hk","snack sweet rich","15-25","30-45","10-14","花生酱夹心，糖浆淋满"],
+    ["星洲炒米","星洲炒米 · Singapore Noodles","🍝","hk","noodle spicy","20-30","50-70","16-22","咖喱味要够，叉烧虾仁"],
+    ["丝袜奶茶配公仔面","奶茶公仔麵 · Milk Tea & Instant Noodles","🥤","hk","noodle light night","12-20","30-45","12-16","夜晚饿了最简单的一餐"],
+
+    ["麻辣香锅","麻辣香鍋 · Mala Dry Pot","🌶️","sc","spicy meat rich","30-55","90-140","25-40","微辣起步，土豆藕片必加"],
+    ["水煮鱼","水煮魚 · Sichuan Boiled Fish","🐟","sc","spicy seafood rich","45-80","120-200","30-45","配一碗白饭，汤底别喝完"],
+    ["酸菜鱼","酸菜魚 · Pickled Cabbage Fish","🐠","sc","spicy seafood soup","40-70","110-180","30-42","鱼片要嫩，酸菜要多"],
+    ["麻辣烫","麻辣燙 · Malatang","🥬","sc","spicy soup veg","20-35","60-90","18-28","自己夹，按重量算钱"],
+    ["四川火锅","四川火鍋 · Sichuan Hotpot","🫕","sc","spicy meat night","80-150","200-350","45-70","鸳鸯锅，毛肚七上八下"],
+    ["辣椒炒肉饭","小炒肉飯 · Hunan Chili Pork Rice","🍚","sc","spicy rice meat","22-35","70-100","20-28","湘菜下饭王，饭要多一碗"],
+    ["重庆小面","重慶小麵 · Chongqing Noodles","🍜","sc","spicy noodle","14-22","45-65","15-20","豌杂面，加个煎蛋"],
+    ["烤鱼","烤魚 · Grilled Fish","🔥","sc","spicy seafood night","60-110","180-280","45-70","两三个人点最划算"],
+    ["螺蛳粉","螺螄粉 · Luosifen","🍜","sc","spicy noodle soup","16-26","55-80","17-22","闻着臭吃着香，加炸蛋"],
+    ["串串香","串串香 · Chuan Chuan Skewers","🍢","sc","spicy snack night","40-80","120-180","30-45","按签子数算钱"],
+
+    ["饺子","餃子 · Dumplings","🥟","cn","snack meat","18-30","50-80","14-20","猪肉白菜，醋多倒点"],
+    ["兰州牛肉面","蘭州拉麵 · Lanzhou Beef Noodles","🍜","cn","noodle soup meat","16-25","55-75","16-21","二细，多放辣子香菜"],
+    ["肉夹馍配凉皮","肉夾饃 · Roujiamo & Liangpi","🥙","cn","snack meat spicy","15-25","50-70","14-20","一干一湿，刚好一餐"],
+    ["生煎包","生煎包 · Pan-fried Buns","🥯","cn","snack meat","12-22","40-60","12-16","咬小口，小心汤汁烫"],
+    ["小笼包","小籠包 · Xiao Long Bao","🥟","cn","snack meat light","18-30","50-80","14-20","先开个口吸汤，再蘸醋"],
+    ["黄焖鸡米饭","黃燜雞 · Braised Chicken Rice","🍛","cn","rice meat rich","18-26","","","汤汁拌饭，加份香菇"],
+    ["烧烤","燒烤 · BBQ Skewers","🍢","cn","meat spicy night","40-80","100-180","30-50","羊肉串、烤茄子、啤酒"],
+    ["新疆大盘鸡","大盤雞 · Xinjiang Big Plate Chicken","🍗","cn","spicy meat rich","60-100","","35-50","吃完鸡再下皮带面"],
+    ["卤肉饭","滷肉飯 · Taiwanese Braised Pork Rice","🍚","cn","rice meat rich","18-28","55-75","15-20","肥肉要有，配卤蛋"],
+    ["台式盐酥鸡","鹽酥雞 · Taiwanese Popcorn Chicken","🍗","cn","snack meat night","20-30","50-70","12-16","九层塔一起炸，撒胡椒"],
+
+    ["寿司","壽司 · Sushi","🍣","jp","seafood light rice","50-100","120-220","18-35","三文鱼牛油果卷最稳"],
+    ["豚骨拉面","拉麵 · Tonkotsu Ramen","🍜","jp","noodle soup rich meat","35-55","90-130","20-26","面要硬身，加溏心蛋"],
+    ["日式咖喱饭","咖喱飯 · Japanese Curry","🍛","jp","rice rich meat","28-45","70-100","17-23","配炸猪排就是咖喱猪扒"],
+    ["牛丼","牛丼 · Gyudon","🍚","jp","rice meat","22-35","50-70","14-19","加生蛋，多汁"],
+    ["鳗鱼饭","鰻魚飯 · Unadon","🐟","jp","rice seafood rich","50-90","120-200","26-38","酱汁拌饭，奖励自己"],
+    ["乌冬面","烏冬 · Udon","🍜","jp","noodle soup light","28-45","60-90","15-20","天妇罗另外放，保持脆"],
+    ["刺身丼","刺身丼 · Sashimi Don","🐟","jp","rice seafood light","50-90","120-180","22-30","吃之前加一点芥末"],
+
+    ["韩式炸鸡","韓式炸雞 · Korean Fried Chicken","🍗","kr","meat night rich","50-90","120-200","30-45","半半：原味加甜辣，配啤酒"],
+    ["石锅拌饭","石鍋拌飯 · Dolsot Bibimbap","🍲","kr","rice veg","30-45","80-110","18-24","辣酱拌匀，等锅巴焦"],
+    ["部队锅","部隊鍋 · Budae Jjigae","🍲","kr","spicy soup noodle meat","60-100","180-260","35-50","午餐肉芝士片，最后下面"],
+    ["韩式烤肉","韓燒 · Korean BBQ","🥓","kr","meat","80-150","200-350","40-65","五花肉包生菜，配泡菜"],
+    ["辣炒年糕","炒年糕 · Tteokbokki","🍢","kr","spicy snack sweet","25-40","60-90","15-20","加芝士和鱼饼"],
+    ["嫩豆腐汤","豆腐湯 · Sundubu Jjigae","🍲","kr","spicy soup","30-45","80-110","18-23","打个生蛋进去"],
+
+    ["越南河粉","Phở · 越南粉","🍜","sea","noodle soup light meat","30-45","65-90","16-22","加青柠和九层塔，墨尔本 Richmond 最多"],
+    ["越南法包","Bánh mì · 越南法包","🥖","sea","snack meat","18-28","45-65","9-13","烤猪肉加辣，便宜又饱"],
+    ["冬阴功汤","Tom Yum · 冬陰功","🍤","sea","spicy soup seafood","45-70","90-140","20-28","要椰奶版，配白饭"],
+    ["泰式绿咖喱","Green Curry · 綠咖喱","🍛","sea","spicy rice rich","40-60","85-120","20-26","鸡肉版，汁多拌饭"],
+    ["泰式炒河","Pad Thai · 泰式炒河","🍝","sea","noodle sweet","35-55","80-110","18-24","挤青柠，撒花生碎"],
+    ["海南鸡饭","Hainanese Chicken Rice · 海南雞飯","🐔","sea","rice meat light","25-38","60-85","16-22","鸡油饭最重要，三种酱"],
+    ["叻沙","Laksa · 喇沙","🍜","sea","noodle spicy soup rich","30-45","70-100","18-24","墨尔本冬天必吃，咖喱叻沙"],
+    ["椰浆饭","Nasi Lemak · 椰漿飯","🍚","sea","rice spicy","30-45","70-95","16-22","参巴辣酱是灵魂"],
+    ["马来炒粿条","Char Kway Teow · 炒粿條","🍝","sea","noodle rich seafood","30-45","70-95","18-24","镬气要猛，加腊肠"],
+
+    ["黄油咖喱鸡","Butter Chicken · 牛油雞","🍛","me","rice rich meat","50-80","100-150","22-30","配蒜香馕饼"],
+    ["印度香饭","Biryani · 印度香飯","🍚","me","rice spicy meat","50-80","90-140","20-28","羊肉版，配酸奶酱"],
+    ["土耳其烤肉饭","Halal Snack Pack · HSP","🥙","me","meat night rich","","70-100","16-22","墨尔本深夜神物，三种酱都要"],
+    ["鹰嘴豆丸卷","Falafel Wrap · 鷹嘴豆丸","🧆","me","veg snack","35-50","70-95","13-18","素的也很饱，加鹰嘴豆泥"],
+
+    ["奶油培根意面","Carbonara · 卡邦尼","🍝","eu","noodle rich meat","45-70","110-160","24-32","墨尔本去 Lygon Street"],
+    ["披萨","Pizza · 薄餅","🍕","eu","rich snack","50-90","120-200","20-30","玛格丽特或者辣肠"],
+    ["牛排","Steak · 牛扒","🥩","eu","meat rich","100-200","250-450","40-70","五成熟，配薯角"],
+    ["炸鱼薯条","Fish & Chips · 炸魚薯條","🐟","eu","seafood rich","45-65","100-140","15-22","醋和柠檬都要"],
+    ["精品汉堡","Gourmet Burger · 漢堡","🍔","eu","meat rich","40-70","90-140","18-26","双层牛肉，加培根"],
+    ["意式烩饭","Risotto · 意大利飯","🍄","eu","rice rich veg","50-80","120-170","24-32","蘑菇松露味最香"],
+
+    ["牛油果吐司早午餐","Smashed Avo · 牛油果多士","🥑","au","light veg","45-70","110-160","20-28","墨尔本咖啡馆，配一杯 flat white"],
+    ["希腊烤肉卷","Souvlaki · 希臘烤肉","🌯","au","meat snack","","90-120","15-20","墨尔本希腊人多，正宗"],
+    ["澳洲肉派","Aussie Meat Pie · 肉批","🥧","au","meat snack","","","7-10","淋番茄酱，便利店也有"],
+    ["芝士焗鸡排","Chicken Parma · 帕瑪雞","🍗","au","meat rich","","","25-32","澳洲 pub 必点，配薯条沙拉"],
+
+    ["麦当劳 / 肯德基","McDonald's / KFC","🍟","fast","meat night","25-40","45-70","12-18","累了就别想，直接点"],
+    ["赛百味","Subway · 賽百味","🥪","fast","light meat","25-35","45-60","12-16","全麦面包，酱少一点"],
+
+    ["塔可","Tacos · 墨西哥夾餅","🌮","mx","meat spicy snack","45-70","100-150","18-26","烤猪肉配莎莎酱"],
+    ["墨西哥卷饼碗","Burrito Bowl · 卷餅碗","🌯","mx","rice meat","45-65","90-130","17-22","墨尔本 Guzman y Gomez 到处都有"],
+
+    ["波奇饭","Poke Bowl · 夏威夷魚生飯","🥗","fresh","seafood light rice","40-60","90-120","17-22","三文鱼加毛豆，酱少放"],
+    ["鸡胸沙拉","Chicken Salad · 雞胸沙律","🥗","fresh","light meat veg","30-45","70-100","15-20","想吃清淡就选这个"],
+    ["素食能量碗","Buddha Bowl · 素食碗","🥦","fresh","veg light","35-50","80-110","16-21","烤南瓜加藜麦，饱又不腻"],
+  ];
+
+  const parse = s => s ? s.split("-").map(Number) : null;
+  const DISHES = RAW.map((d, i) => ({
+    id: "d" + i, name: d[0], local: d[1], emo: d[2], cu: d[3], tags: d[4].split(" "),
+    price: { gd: parse(d[5]), hk: parse(d[6]), mel: parse(d[7]) }, tip: d[8],
+  }));
+
+  // ---------- 状态 ----------
+  const store = {
+    get(k, f) { try { const v = localStorage.getItem("foodsel:" + k); return v ? JSON.parse(v) : f; } catch { return f; } },
+    set(k, v) { try { localStorage.setItem("foodsel:" + k, JSON.stringify(v)); } catch {} },
+  };
+  const state = {
+    region: store.get("region", "gd"),
+    taste: new Set(), type: new Set(), cuisine: new Set(), budget: "any",
+    skip: new Set(),
+    history: store.get("history", []), // {id, at}
+    current: null, spinning: false, order: 1,
+  };
+  if (!REGIONS[state.region]) state.region = "gd";
+
+  const $ = id => document.getElementById(id);
+
+  // ---------- 时间 ----------
+  const timeIn = tz => {
+    const p = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+    const h = +p.find(x => x.type === "hour").value % 24, m = p.find(x => x.type === "minute").value;
+    return { h, text: String(h).padStart(2, "0") + ":" + m };
+  };
+  const mealOf = h => h >= 5 && h < 10 ? "早餐" : h < 14 && h >= 10 ? "午饭" : h >= 14 && h < 17 ? "下午茶" : h >= 17 && h < 21 ? "晚饭" : "宵夜";
+  function tick() {
+    for (const r of Object.keys(REGIONS)) $("t-" + r).textContent = timeIn(REGIONS[r].tz).text;
+    const t = timeIn(REGIONS[state.region].tz);
+    $("clock").innerHTML = `${REGIONS[state.region].name}现在 ${t.text} · <b>${mealOf(t.h)}时间</b>`;
+  }
+
+  // ---------- 筛选 ----------
+  const tier = (d, r) => {
+    const p = d.price[r]; if (!p) return null;
+    const avg = (p[0] + p[1]) / 2, R = REGIONS[r];
+    return avg <= R.cheap ? "cheap" : avg <= R.mid ? "mid" : "high";
+  };
+  const matches = d => {
+    const r = state.region;
+    if (!d.price[r]) return false;
+    if (state.taste.size && !d.tags.some(t => state.taste.has(t))) return false;
+    if (state.type.size && !d.tags.some(t => state.type.has(t))) return false;
+    if (state.cuisine.size && !state.cuisine.has(d.cu)) return false;
+    if (state.budget !== "any" && tier(d, r) !== state.budget) return false;
+    return true;
+  };
+  const pool = () => DISHES.filter(d => matches(d) && !state.skip.has(d.id));
+
+  const DAY = 864e5;
+  const weight = d => {
+    let w = 1;
+    const meal = mealOf(timeIn(REGIONS[state.region].tz).h);
+    if (meal === "宵夜" && d.tags.includes("night")) w *= 2.2;
+    if (meal === "下午茶" && (d.tags.includes("sweet") || d.tags.includes("snack"))) w *= 2;
+    if (meal === "早餐" && (d.tags.includes("light") || d.tags.includes("snack"))) w *= 2;
+    if ((meal === "午饭" || meal === "晚饭") && (d.tags.includes("rice") || d.tags.includes("noodle"))) w *= 1.4;
+    const last = state.history.find(h => h.id === d.id);
+    if (last && Date.now() - last.at < 3 * DAY) w *= 0.12;
+    return w;
+  };
+  const pickFrom = list => {
+    const ws = list.map(weight), total = ws.reduce((a, b) => a + b, 0);
+    let x = Math.random() * total;
+    for (let i = 0; i < list.length; i++) { x -= ws[i]; if (x <= 0) return list[i]; }
+    return list[list.length - 1];
+  };
+
+  // ---------- 筛选按钮 ----------
+  function chip(label, pressed, onClick, color) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.setAttribute("aria-pressed", pressed);
+    if (color) { b.style.setProperty("--cu", color); b.innerHTML = `<i></i>${label}`; } else b.textContent = label;
+    b.addEventListener("click", onClick);
+    return b;
+  }
+  function renderFilters() {
+    const toggle = (set, k) => () => { set.has(k) ? set.delete(k) : set.add(k); refresh(); };
+    const taste = $("f-taste"); taste.replaceChildren(...["spicy", "light", "rich", "sweet", "seafood", "veg", "night"].map(k => chip(TAGS[k], state.taste.has(k), toggle(state.taste, k))));
+    const type = $("f-type"); type.replaceChildren(...["rice", "noodle", "soup", "snack"].map(k => chip(TAGS[k], state.type.has(k), toggle(state.type, k))));
+    const R = REGIONS[state.region];
+    const budgets = [["any", "不限"], ["cheap", `平价 ≤${R.cur}${R.cheap}`], ["mid", `中等 ≤${R.cur}${R.mid}`], ["high", `吃好点 ${R.cur}${R.mid}+`]];
+    $("f-budget").replaceChildren(...budgets.map(([k, l]) => chip(l, state.budget === k, () => { state.budget = k; refresh(); })));
+    const present = Object.keys(CUISINES).filter(c => DISHES.some(d => d.cu === c && d.price[state.region]));
+    for (const c of [...state.cuisine]) if (!present.includes(c)) state.cuisine.delete(c);
+    $("f-cuisine").replaceChildren(...present.map(c => chip(CUISINES[c][0], state.cuisine.has(c), toggle(state.cuisine, c), CUISINES[c][1])));
+  }
+
+  // ---------- 菜的照片（没有图就退回 emoji） ----------
+  const picSrc = d => `img/${d.id}.webp`;
+  function setPic(el, d, lazy) {
+    const img = new Image();
+    img.alt = d.name; img.decoding = "async"; if (lazy) img.loading = "lazy";
+    img.onerror = () => { el.textContent = d.emo; };
+    img.src = picSrc(d);
+    el.replaceChildren(img);
+  }
+  let preloaded = false;
+  const preload = list => { if (preloaded) return; preloaded = true; list.forEach(d => { const i = new Image(); i.src = picSrc(d); }); };
+
+  // ---------- 点菜单 ----------
+  const priceText = (d, r) => { const p = d.price[r]; return p ? `${REGIONS[r].cur}${p[0]}–${p[1]} / 人` : "这边基本点不到"; };
+  function renderSlip(d, label) {
+    state.current = d;
+    const r = state.region, R = REGIONS[r], col = CUISINES[d.cu][1];
+    const slip = $("slip");
+    slip.style.setProperty("--cu", col);
+    setPic($("plate"), d);
+    $("dish-name").textContent = d.name;
+    $("dish-local").textContent = d.local;
+    $("dish-cuisine").textContent = CUISINES[d.cu][0];
+    $("dish-price").textContent = priceText(d, r);
+    $("dish-tip").textContent = d.tip;
+    $("dish-tags").replaceChildren(...d.tags.map(t => { const s = document.createElement("span"); s.className = "tag"; s.textContent = TAGS[t]; return s; }));
+    $("stamp").textContent = label;
+    const t = timeIn(R.tz);
+    $("slip-no").textContent = "No. " + String(state.order).padStart(4, "0");
+    $("slip-table").textContent = "枱号 " + "ABCDEFGH"[state.order % 8] + (state.order % 12 + 1);
+    $("slip-time").textContent = t.text;
+    const kw = r === "mel" ? d.local.split(" · ")[0].replace(/^Phở$/, "Pho") : d.name.split(" / ")[0];
+    $("app-hint").innerHTML = `在 <b>${R.apps}</b> 搜：<span class="kw" id="kw"></span>`;
+    $("kw").textContent = kw;
+    const links = [`<a href="${R.map(kw)}" target="_blank" rel="noopener">${R.mapName}</a>`];
+    if (r === "mel") links.push(`<a href="https://www.ubereats.com/au/search?q=${encodeURIComponent(kw)}" target="_blank" rel="noopener">Uber Eats 搜这个</a>`);
+    $("links").innerHTML = links.join("");
+    const copy = document.createElement("button");
+    copy.type = "button"; copy.className = "btn ghost"; copy.textContent = "复制关键词";
+    copy.addEventListener("click", () => copyText(kw));
+    $("links").append(copy);
+  }
+  function copyText(s) {
+    const fallback = () => { const sel = getSelection(), rg = document.createRange(); rg.selectNodeContents($("kw")); sel.removeAllRanges(); sel.addRange(rg); toast("已选中，长按或 ⌘C 复制"); };
+    try { navigator.clipboard.writeText(s).then(() => toast(`已复制「${s}」`), fallback); } catch { fallback(); }
+  }
+
+  // ---------- 转台 ----------
+  const easeOut = t => 1 - Math.pow(1 - t, 4);
+  let stageRun = null;
+  function sample(list, target, n) {
+    const rest = list.filter(d => d !== target), out = [target];
+    while (out.length < n && rest.length) out.push(rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
+    return out.sort(() => Math.random() - .5);
+  }
+  function spin() {
+    if (state.spinning) return;
+    let list = pool();
+    if (!list.length && state.skip.size) { state.skip.clear(); list = pool(); }
+    if (!list.length) { $("empty-note").hidden = false; return; }
+    $("empty-note").hidden = true;
+    preload(DISHES);
+    const target = pickFrom(list);
+    state.order++;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || list.length < 2) { renderSlip(target, "就系佢"); restamp(); return; }
+
+    state.spinning = true;
+    const cands = sample(list, target, Math.min(8, list.length));
+    const N = cands.length, k = cands.indexOf(target);
+    const susan = $("susan");
+    susan.replaceChildren();
+    const hub = document.createElement("div"); hub.className = "hub"; susan.append(hub);
+    const els = cands.map((d, i) => {
+      const el = document.createElement("div"); el.className = "dish";
+      const a = i * 360 / N;
+      el.style.transform = `rotate(${a}deg) translateY(calc(var(--S) * -.31)) rotate(0deg)`;
+      const inner = document.createElement("div"); inner.className = "in"; inner.style.transform = "rotate(180deg)";
+      setPic(inner, d); el.append(inner); susan.append(el); return el;
+    });
+    $("stage-title").textContent = "转台转起来";
+    $("now").textContent = ""; $("stage-done").hidden = true; $("stage-skip").hidden = false;
+    $("stage").hidden = false;
+    document.body.style.overflow = "hidden";
+
+    // 目标停在正下方（180°）
+    const turns = 4 + Math.floor(Math.random() * 2);
+    const final = turns * 360 + (180 - k * 360 / N) + (Math.random() - .5) * (300 / N) * .5;
+    const dur = 4600, t0 = performance.now();
+    let lastNear = -1;
+    const run = { done: false };
+    stageRun = run;
+    const frame = now => {
+      if (run.done) return;
+      const t = Math.min(1, (now - t0) / dur), ang = final * easeOut(t);
+      susan.style.transform = `rotate(${ang}deg)`;
+      // 哪道菜在指针处
+      let best = 0, bd = 999;
+      for (let i = 0; i < N; i++) { const p = ((i * 360 / N + ang - 180) % 360 + 540) % 360 - 180; if (Math.abs(p) < bd) { bd = Math.abs(p); best = i; } }
+      if (best !== lastNear) {
+        if (lastNear >= 0) els[lastNear].classList.remove("near");
+        els[best].classList.add("near"); lastNear = best;
+        $("now").textContent = cands[best].name;
+        const ptr = $("pointer"); ptr.classList.remove("tick"); void ptr.offsetWidth; ptr.classList.add("tick");
+      }
+      if (t < 1) requestAnimationFrame(frame); else land();
+    };
+    const land = () => {
+      if (run.done) return; run.done = true;
+      susan.style.transform = `rotate(${final}deg)`;
+      els.forEach((e, i) => { e.classList.remove("near"); e.classList.add(i === k ? "win" : "lose"); });
+      $("now").textContent = target.name;
+      $("stage-title").textContent = "就系佢！";
+      $("stage-skip").hidden = true; $("stage-done").hidden = false; $("stage-done").focus();
+      celebrate(target);
+      renderSlip(target, "就系佢");
+      run.timer = setTimeout(closeStage, 3200);
+    };
+    run.land = land;
+    requestAnimationFrame(frame);
+  }
+  function closeStage() {
+    if (!stageRun) return;
+    clearTimeout(stageRun.timer); stageRun.done = true; stageRun = null; stopFx();
+    $("stage").hidden = true; document.body.style.overflow = "";
+    state.spinning = false; restamp();
+    if (innerWidth < 900) $("slip-col").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("stage-skip").addEventListener("click", () => stageRun && stageRun.land());
+  $("stage-done").addEventListener("click", closeStage);
+  $("stage").addEventListener("click", e => { if (e.target === $("stage") && stageRun && stageRun.done) closeStage(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && stageRun) { stageRun.done ? closeStage() : stageRun.land(); } });
+
+  // ---------- 热气和撒料 ----------
+  let fxRaf = 0;
+  function stopFx() { cancelAnimationFrame(fxRaf); const c = $("fx"); c.getContext("2d").clearRect(0, 0, c.width, c.height); }
+  function celebrate(d) {
+    const c = $("fx"), ctx = c.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+    const W = c.clientWidth, H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // 赢家在桌子正下方：桌子占画布中间 1/1.4
+    const S = W / 1.4, cx = W / 2, cy = H / 2 + S * .31;
+    const colors = ["#E0301E", "#FFC83A", "#4FAF4A", "#FFF4DA", "#F28C28", CUISINES[d.cu][1]];
+    const bits = Array.from({ length: 70 }, () => {
+      const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 4 + Math.random() * 7;
+      return { x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2 + Math.random() * 4, c: colors[Math.floor(Math.random() * colors.length)],
+               rot: Math.random() * 6, vr: (Math.random() - .5) * .4, long: Math.random() < .4, life: 1 };
+    });
+    const puffs = [];
+    const t0 = performance.now();
+    const loop = now => {
+      const el = now - t0;
+      ctx.clearRect(0, 0, W, H);
+      // 热气
+      if (el < 2600 && Math.random() < .55) puffs.push({ x: cx + (Math.random() - .5) * S * .16, y: cy - S * .05, r: S * .03, a: .0, age: 0, drift: (Math.random() - .5) * .6 });
+      for (const p of puffs) {
+        p.age++; p.y -= 1.1; p.x += Math.sin((p.age + p.drift * 50) / 14) * .5 + p.drift * .2; p.r += .35;
+        const a = p.age < 20 ? p.age / 20 * .28 : Math.max(0, .28 - (p.age - 20) / 160);
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+        g.addColorStop(0, `rgba(255,250,240,${a})`); g.addColorStop(1, "rgba(255,250,240,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+      }
+      // 撒料：辣椒圈、葱花、芝麻
+      for (const b of bits) {
+        if (b.life <= 0) continue;
+        b.vy += .22; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.rot += b.vr; b.life -= .009;
+        ctx.save(); ctx.globalAlpha = Math.max(0, b.life); ctx.translate(b.x, b.y); ctx.rotate(b.rot); ctx.fillStyle = b.c;
+        if (b.long) { ctx.fillRect(-b.r * 1.6, -b.r * .45, b.r * 3.2, b.r * .9); }
+        else { ctx.beginPath(); ctx.arc(0, 0, b.r, 0, 7); ctx.fill(); }
+        ctx.restore();
+      }
+      if (el < 4200) fxRaf = requestAnimationFrame(loop);
+    };
+    fxRaf = requestAnimationFrame(loop);
+  }
+
+  // ---------- 招牌上的漂浮菜 ----------
+  const HERO = { gd: ["d0", "d12", "d3"], hk: ["d16", "d18", "d5"], mel: ["d64", "d77", "d69"] };
+  function renderHero() {
+    const box = $("hero-dishes");
+    box.replaceChildren(...HERO[state.region].map(id => {
+      const i = new Image(); i.src = `img/${id}.webp`; i.alt = ""; i.onerror = () => i.remove(); return i;
+    }));
+  }
+  if (matchMedia("(pointer: fine)").matches) {
+    $("hero-dishes").parentElement.parentElement.addEventListener("pointermove", e => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const box = $("hero-dishes");
+      box.style.setProperty("--mx", ((e.clientX - r.left) / r.width - .5).toFixed(3));
+      box.style.setProperty("--my", ((e.clientY - r.top) / r.height - .5).toFixed(3));
+    });
+  }
+
+  // ---------- 历史 ----------
+  function renderHistory() {
+    const recent = state.history.filter(h => Date.now() - h.at < 7 * DAY).slice(0, 8);
+    const box = $("history");
+    if (!recent.length) { box.innerHTML = `<span class="none">还没有记录。点「就吃这个」会记在这里。</span>`; return; }
+    box.replaceChildren(...recent.map(h => {
+      const d = DISHES.find(x => x.id === h.id); if (!d) return document.createTextNode("");
+      const days = Math.floor((Date.now() - h.at) / DAY);
+      return chip(`${d.emo} ${d.name} · ${days ? days + " 天前" : "今天"}`, false, () => renderSlip(d, "再食一次"), CUISINES[d.cu][1]);
+    }));
+  }
+
+  // ---------- 全部菜单 ----------
+  function renderGrid() {
+    const r = state.region;
+    const list = DISHES.filter(matches);
+    $("grid").replaceChildren(...list.map(d => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "card" + (state.skip.has(d.id) ? " gone" : "");
+      b.style.setProperty("--cu", CUISINES[d.cu][1]);
+      b.innerHTML = `<span class="pic"></span><span class="nm"></span><span class="lc"></span><span class="pr"></span>`;
+      setPic(b.querySelector(".pic"), d, true);
+      b.querySelector(".nm").textContent = d.name;
+      b.querySelector(".lc").textContent = d.local;
+      b.querySelector(".pr").textContent = priceText(d, r);
+      b.addEventListener("click", () => { renderSlip(d, "自己拣"); restamp(); $("slip-col").scrollIntoView({ behavior: "smooth", block: "start" }); });
+      return b;
+    }));
+    $("menu-sub").textContent = `${REGIONS[r].name}能点到的，符合条件的有 ${list.length} 款`;
+    const n = pool().length;
+    $("count").innerHTML = `在 <b>${n}</b> 款里选`;
+  }
+  const restamp = () => { const s = $("slip"); s.classList.remove("landed"); void s.offsetWidth; s.classList.add("landed"); };
+
+  function refresh() { renderFilters(); renderGrid(); $("empty-note").hidden = pool().length > 0; }
+
+  let toastTimer;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200); }
+
+  // ---------- 事件 ----------
+  document.querySelectorAll(".region").forEach(b => b.addEventListener("click", () => {
+    state.region = b.dataset.r; store.set("region", state.region);
+    document.querySelectorAll(".region").forEach(x => x.setAttribute("aria-pressed", x === b));
+    state.skip.clear(); tick(); refresh(); renderHero();
+    if (state.current && !state.current.price[state.region]) { const l = pool(); if (l.length) renderSlip(pickFrom(l), "今日推荐"); }
+    else if (state.current) renderSlip(state.current, $("stamp").textContent);
+  }));
+  $("go").addEventListener("click", spin);
+  $("again").addEventListener("click", spin);
+  $("nope").addEventListener("click", () => { if (state.current) { state.skip.add(state.current.id); toast(`这次不推荐「${state.current.name}」了`); renderGrid(); } spin(); });
+  $("eat").addEventListener("click", () => {
+    const d = state.current; if (!d) return;
+    state.history = [{ id: d.id, at: Date.now() }, ...state.history.filter(h => h.id !== d.id)].slice(0, 30);
+    store.set("history", state.history); renderHistory();
+    $("stamp").textContent = "落单"; restamp();
+    toast(`记下了：${d.name}。三天内少推荐它`);
+  });
+  $("clear-all").addEventListener("click", () => { state.taste.clear(); state.type.clear(); state.cuisine.clear(); state.budget = "any"; state.skip.clear(); refresh(); });
+
+  // ---------- 启动 ----------
+  document.querySelectorAll(".region").forEach(x => x.setAttribute("aria-pressed", x.dataset.r === state.region));
+  tick(); setInterval(tick, 30000);
+  refresh(); renderHistory(); renderHero();
+  renderSlip(pickFrom(pool()), "今日推荐");
+})();
+</script>
